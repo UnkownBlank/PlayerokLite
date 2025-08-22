@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SPLYTLY</title>
+  <style>
+    /* --------- БАЗОВЫЙ СТИЛЬ --------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background: #000;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .wrapper {
+      max-width: 700px;
+      width: 100%;
+      padding: 40px;
+      text-align: center;
+    }
+
+    /* --------- ЛОГО --------- */
+    h1 {
+      font-size: 6rem;
+      font-weight: 900;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #fff 0%, #666 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+      position: relative;
+      animation: fadeDown 1s ease forwards;
+    }
+
+    h1::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -10px;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 3px;
+      background: #fff;
+      border-radius: 2px;
+    }
+
+    p.subtitle {
+      font-size: 1.3rem;
+      color: #aaa;
+      margin-bottom: 50px;
+      letter-spacing: 2px;
+      animation: fadeUp 1.5s ease forwards;
+    }
+
+    /* --------- ФОРМА --------- */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeUp 2s ease forwards;
+    }
+
+    .form-group {
+      text-align: left;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 8px;
+      display: block;
+      color: #ddd;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 14px 16px;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1rem;
+      transition: border 0.3s ease, background 0.3s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #fff;
+      background: #181818;
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    button {
+      background: #fff;
+      color: #000;
+      padding: 16px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #111;
+      color: #fff;
+      border: 1px solid #fff;
+    }
+
+    /* --------- СООБЩЕНИЯ --------- */
+    .message {
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .success {
+      background: #0f0;
+      color: #000;
+    }
+
+    .error {
+      background: #f33;
+      color: #fff;
+    }
+
+    /* --------- ФУТЕР --------- */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.9rem;
+      color: #555;
+      border-top: 1px solid #222;
+      width: 100%;
+    }
+
+    footer span {
+      color: #aaa;
+    }
+
+    /* --------- АНИМАЦИИ --------- */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1>SPLYTLY</h1>
+    <p class="subtitle">Спроси. Мы ответим ✦</p>
+
+    <form id="questionForm">
+      <div class="form-group">
+        <label for="name">Имя</label>
+        <input type="text" id="name" placeholder="Ваше имя">
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Ваш email">
+      </div>
+
+      <div class="form-group">
+        <label for="question">Ваш вопрос</label>
+        <textarea id="question" placeholder="Напишите свой вопрос..." required></textarea>
+      </div>
+
+      <button type="submit">Отправить</button>
+    </form>
+
+    <div id="successMessage" class="message success"></div>
+    <div id="errorMessage" class="message error"></div>
+  </div>
+
+  <footer>
+    © <span>2025 Splytly</span>
+  </footer>
+
+  <script>
+    document.getElementById('questionForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const question = document.getElementById('question').value;
+
+      try {
+        const response = await fetch('/send_question', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ name, email, question })
+        });
+
+        const text = await response.text();
+
+        showMessage('successMessage', text);
+        document.getElementById('questionForm').reset();
+      } catch (error) {
+        showMessage('errorMessage', 'Ошибка соединения');
+      }
+    });
+
+    function showMessage(id, text) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+  </script>
+</body>
+</html>
